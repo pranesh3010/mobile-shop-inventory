@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jayam Pay shop inventory</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <strong>Jayam Pay</strong>
+    <nav id="menu" aria-label="Main">
+      <button data-page="home">Home</button>
+      <button data-page="stock">Stock</button>
+      <button data-page="reorder">Reorder</button>
+      <button data-page="repairs">Repairs</button>
+      <button data-page="history">History</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="page">
+      <div class="heading">
+        <h1>Today in the shop</h1>
+        <div class="actions">
+          <button class="main-button" data-move="Sale">Record sale</button>
+          <button data-move="Stock in">Add stock</button>
+        </div>
+      </div>
+      <div id="sample-note" class="note" hidden>
+        <span>You are looking at made-up sample data.</span>
+        <button id="start-empty">Clear it and start empty</button>
+      </div>
+      <p id="summary" class="summary"></p>
+      <h2>Low or out of stock</h2>
+      <ul id="low-list" class="rows"></ul>
+      <h2>Repairs ready to collect</h2>
+      <ul id="ready-list" class="rows"></ul>
+      <h2>Backup</h2>
+      <p class="hint">Everything is saved only in this browser. Download a backup regularly. It includes customer details, so keep the file private.</p>
+      <div class="actions">
+        <button id="backup">Download backup</button>
+        <button id="restore">Restore backup</button>
+        <button id="export-csv">Export stock to CSV</button>
+        <input id="restore-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <section id="stock" class="page" hidden>
+      <div class="heading">
+        <h1>Stock</h1>
+        <button id="add-product" class="main-button">Add product</button>
+      </div>
+      <div class="filters">
+        <input id="stock-search" type="search" placeholder="Search name, model or SKU" aria-label="Search stock">
+        <select id="stock-category" aria-label="Category"></select>
+        <select id="stock-status" aria-label="Stock level">
+          <option value="">Any level</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+          <option value="ok">Enough stock</option>
+        </select>
+      </div>
+      <ul id="stock-list" class="rows"></ul>
+    </section>
+
+    <section id="reorder" class="page" hidden>
+      <h1>What to reorder this week</h1>
+      <p class="hint">Suggested from the last four weeks of sales: enough for two weeks, plus the reorder level.</p>
+      <label class="budget">Budget in ₹ (optional)
+        <input id="budget" type="number" inputmode="numeric" min="0" step="1" placeholder="1000">
+      </label>
+      <ul id="reorder-list" class="rows"></ul>
+      <p id="reorder-total" class="summary"></p>
+      <h2>Ask the AI about this list</h2>
+      <form id="ask-form" class="ask">
+        <input id="question" maxlength="300" required value="What should I reorder first, and why?" aria-label="Your question">
+        <button id="ask-button" class="main-button">Ask</button>
+      </form>
+      <p class="hint" id="ai-hint">Have a budget? Type it in the budget box above, not in the question. Only product names, stock numbers and costs are sent. Customer details never are.</p>
+      <div id="answer" class="answer" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="repairs" class="page" hidden>
+      <div class="heading">
+        <h1>Repairs</h1>
+        <button id="add-repair" class="main-button">Add repair</button>
+      </div>
+      <div class="filters">
+        <input id="repair-search" type="search" placeholder="Search customer, phone or IMEI" aria-label="Search repairs">
+        <select id="repair-status" aria-label="Repair status"></select>
+      </div>
+      <ul id="repair-list" class="rows"></ul>
+    </section>
+
+    <section id="history" class="page" hidden>
+      <h1>Stock history</h1>
+      <div class="filters">
+        <input id="history-search" type="search" placeholder="Search product or note" aria-label="Search history">
+        <select id="history-type" aria-label="Type">
+          <option value="">All types</option>
+          <option>Stock in</option>
+          <option>Sale</option>
+          <option>Correction</option>
+        </select>
+      </div>
+      <ul id="history-list" class="rows"></ul>
+      <p id="history-more" class="hint"></p>
+    </section>
+  </main>
+
+  <dialog id="move-dialog" aria-labelledby="move-title">
+    <form id="move-form" novalidate>
+      <h2 id="move-title">Change stock</h2>
+      <label>Product <select name="productId"></select></label>
+      <label>What happened?
+        <select name="type">
+          <option>Sale</option>
+          <option>Stock in</option>
+          <option value="Correction">Correction (I counted the shelf)</option>
+        </select>
+      </label>
+      <label><span id="quantity-label">How many?</span>
+        <input name="quantity" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <p id="move-preview" class="hint"></p>
+      <label>Note (optional) <input name="note" maxlength="120" placeholder="Supplier bill or reason"></label>
+      <p class="error" role="alert"></p>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="main-button">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="product-dialog" aria-labelledby="product-title">
+    <form id="product-form" novalidate>
+      <h2 id="product-title">Add product</h2>
+      <label>Product name <input name="name" maxlength="80" placeholder="Back cover"></label>
+      <label>Model or variant <input name="model" maxlength="80" placeholder="Vivo Y16, black"></label>
+      <div class="pair">
+        <label>Brand (optional) <input name="brand" maxlength="60"></label>
+        <label>SKU (optional) <input name="sku" maxlength="40"></label>
+      </div>
+      <label>Category <input name="category" maxlength="60" list="category-names"></label>
+      <datalist id="category-names"></datalist>
+      <div class="pair">
+        <label id="opening-field">In stock now <input name="qty" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>Reorder at <input name="reorderAt" type="number" inputmode="numeric" min="0" step="1"></label>
+      </div>
+      <div class="pair">
+        <label>Cost (₹) <input name="cost" type="number" inputmode="decimal" min="0" step="0.01"></label>
+        <label>Price (₹) <input name="price" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      </div>
+      <label>Photo (optional) <input name="photoFile" type="file" accept="image/*"></label>
+      <div id="photo-preview" class="photo-preview" hidden><img alt="Product photo"><button type="button" id="remove-photo">Remove photo</button></div>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="delete-product" class="danger">Delete</button>
+        <button type="button" data-close>Cancel</button>
+        <button class="main-button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="repair-dialog" aria-labelledby="repair-title">
+    <form id="repair-form" novalidate>
+      <h2 id="repair-title">Add repair</h2>
+      <label>Customer name <input name="customer" maxlength="80"></label>
+      <label>Customer phone number <input name="customerPhone" type="tel" maxlength="20" placeholder="10 digits"></label>
+      <label>Phone model <input name="phoneModel" maxlength="80" placeholder="Vivo Y16"></label>
+      <label>Problem <input name="issue" maxlength="160" placeholder="Display replacement"></label>
+      <div class="pair">
+        <label>IMEI (optional) <input name="imei" maxlength="40"></label>
+        <label>Received on <input name="receivedOn" type="date"></label>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="delete-repair" class="danger">Delete</button>
+        <button type="button" data-close>Cancel</button>
+        <button class="main-button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="message" role="status" popover="manual"></div>
+</body>
+</html>
