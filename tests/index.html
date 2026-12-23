@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory app tests</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 12px; margin: 6px 0; border-radius: 6px; }
+    .pass { background: #e8f4ee; color: #146b50; }
+    .fail { background: #fdebea; color: #a33a32; }
+  </style>
+</head>
+<body>
+  <h1>Inventory app tests</h1>
+  <p id="summary">The tests did not run. Check the last file you changed for a typing mistake.</p>
+  <ul id="results"></ul>
+  <script type="module" src="stock.test.js"></script>
+  <script type="module" src="storage.test.js"></script>
+  <script type="module" src="reorder.test.js"></script>
+  <script type="module" src="other.test.js"></script>
+  <script type="module" src="ai-helper.test.js"></script>
+</body>
+</html>
